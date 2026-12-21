@@ -1,0 +1,77 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Brand Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used for Brand CRUD operations.
+    |
+    */
+
+    'sale' => 'বিক্রয়',
+    'sells' => 'বিক্রয়',
+    'list_sale' => 'তালিকা বিক্রয়',
+    'add_sale' => 'বিক্রয় যোগ করুন',
+    'pos_sale' => 'বিক্রয় করুন',
+    'draft_added' => 'খসড়া সফলভাবে যুক্ত হয়েছে',
+    'invoice_added' => 'চালান সফলভাবে যুক্ত হয়েছে',
+    'item' => 'আইটেম',
+    'total' => 'মোট',
+    'order_tax' => 'অর্ডার ট্যাক্স',
+    'discount' => 'ছাড়',
+    'total_payable' => 'মোট প্রদেয়',
+    'cancel' => 'বাতিল',
+    'draft' => 'খসড়া',
+    'finalize' => 'বেতন এবং চেকআউট',
+    'express_finalize' => 'এক্সপ্রেস <br/> চেকআউট',
+    'product' => 'পণ্য',
+    'products' => 'পণ্য',
+    'unit_price' => 'একক দাম',
+    'qty' => 'পরিমাণ',
+    'subtotal' => 'সাবটোটাল',
+    'pos_sale_added' => 'বিক্রয় সফলভাবে যুক্ত হয়েছে',
+    'price_inc_tax' => 'মূল্য ইনক।কর',
+    'tax' => 'কর',
+    'edit_discount' => 'ছাড় সম্পাদনা',
+    'edit_order_tax' => 'অর্ডার কর সম্পাদনা করুন',
+    'discount_type' => 'ছাড়ের ধরণ',
+    'discount_amount' => 'হ্রাসকৃত মুল্য',
+    'no_recent_transactions' => 'সাম্প্রতিক কোনও লেনদেন নেই',
+    'final' => 'চূড়ান্ত',
+    'invoice_no' => 'চালান নং.',
+    'customer_name' => 'ক্রেতার নাম',
+    'transporter_name' => 'পরিবহনকারীর নাম',
+    'payment_status' => 'লেনদেনের অবস্থা',
+    'status' => 'স্থিতি',
+    'total_amount' => 'সর্বমোট পরিমাণ',
+    'total_paid' => 'পুরাপুরি পরিশোধিত',
+    'total_remaining' => 'মোট বাকি',
+    'payment_info' => 'পেমেন্ট তথ্য',
+    'drafts' => 'খসড়া',
+    'all_drafts' => 'সমস্ত খসড়া',
+    'sell_details' => 'বিশদ বিক্রয়',
+    'payments' => 'অর্থ প্রদান',
+    'all_payments' => 'সমস্ত পেমেন্ট',
+    'amount' => 'পরিমাণ',
+    'payment_mode' => 'পরিশোধের মাধ্যম',
+    'payment_note' => 'পেমেন্ট নোট',
+    'sell_note' => 'নোট বিক্রয়',
+    'staff_note' => 'স্টাফ নোট',
+    'draft_updated' => 'খসড়া সফলভাবে আপডেট হয়েছে',
+    'pos_sale_updated' => 'বিক্রয় সফলভাবে আপডেট হয়েছে',
+    'location' => 'অবস্থান',
+    'add_payment_row' => 'পেমেন্ট সারি যুক্ত করুন',
+    'finalize_payment' => 'চূড়ান্ত অর্থ প্রদান',
+    'sale_date' => 'বিক্রয় তারিখ',
+    'list_pos' => 'তালিকা পোস্ট',
+    'edit_sale' => 'বিক্রয় সম্পাদনা',
+    'shipping' => 'পাঠানো',
+    'shipping_details' => 'গ্রেপ্তার বিবরণ',
+    'shipping_charges' => 'শিপিং চার্জ',
+    'previews_due' => 'পুর্বের বাকি',
+    'transactions' => 'লেনদেন',
+    'all_transactions' => 'সমস্ত লেনদেন',
+];

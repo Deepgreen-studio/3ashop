@@ -1,0 +1,70 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Invoice Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are for invoice screen
+    |
+    */
+    'invoice_settings' => 'চালান সেটিংস',
+    'manage_your_invoices' => 'আপনার চালান সেটিংস পরিচালনা করুন',
+    'all_your_invoice_schemes' => 'All your invoice schemes',
+    'added_success' => 'চালান সেটিং সফলভাবে যুক্ত হয়েছে',
+    'updated_success' => 'চালান সেটিং সফলভাবে আপডেট হয়েছে',
+    'deleted_success' => 'চালান সেটিং সফলভাবে মুছে ফেলা',
+    'add_invoice' => 'নতুন চালান স্কিম যুক্ত করুন',
+    'edit_invoice' => 'চালান স্কিম সম্পাদনা করুন',
+    'name' => 'নাম',
+    'prefix' => 'উপসর্গ',
+    'start_number' => 'থেকে শুরু',
+    'total_digits' => 'অঙ্কের সংখ্যা',
+    'preview' => 'পূর্বরূপ',
+    'not_selected' => 'অনির্বাচিত',
+    'invoice_count' => 'চালান গণনা',
+    'invoice_schemes' => 'চালান স্কিম',
+    'invoice_layouts' => 'চালান লেআউট',
+    'invoice_layout' => 'চালান লেআউট',
+    'all_your_invoice_layouts' => 'আপনার সমস্ত চালান লেআউট',
+    'add_invoice_layout' => 'নতুন চালান লেআউট যুক্ত করুন',
+    'layout_name' => 'বিন্যাসের নাম',
+    'invoice_scheme' => 'চালান স্কিম',
+    'header_text' => 'শিরোনাম',
+    'invoice_no_prefix' => 'চালান নং.লেবেল',
+    'invoice_heading' => 'চালান শিরোনাম',
+    'sub_total_label' => 'সাবটোটাল লেবেল',
+    'discount_label' => 'ছাড় লেবেল',
+    'tax_label' => 'ট্যাক্স লেবেল',
+    'total_label' => 'মোট লেবেল',
+    'fields_to_be_shown_in_address' => 'ক্ষেত্রগুলি অবস্থানের ঠিকানায় প্রদর্শিত হবে',
+    'highlight_color' => 'হাইলাইট রঙ',
+    'footer_text' => 'পাদচরণ',
+    'layout_added_success' => 'চালান লেআউট সফলভাবে যুক্ত হয়েছে',
+    'edit_invoice_layout' => 'চালান বিন্যাস সম্পাদনা করুন',
+    'layout_updated_success' => 'চালান লেআউট সফলভাবে আপডেট হয়েছে',
+    'used_in_locations' => 'অবস্থানগুলিতে ব্যবহৃত',
+    'show_business_name' => 'ব্যবসায়ের নাম দেখান',
+    'show_location_name' => 'অবস্থানের নাম দেখান',
+    'show_mobile_number' => 'মোবাইল নম্বর',
+    'show_alternate_number' => 'বিকল্প সংখ্যা',
+    'show_email' => 'ইমেল',
+    'show_tax_1' => 'কর 1 বিশদ',
+    'show_tax_2' => 'ট্যাক্স 2 বিশদ',
+    'fields_to_shown_for_communication' => 'যোগাযোগের বিশদ জন্য ক্ষেত্র',
+    'fields_to_shown_for_tax' => 'করের বিশদ জন্য ক্ষেত্র',
+    'invoice_logo' => 'চালান লোগো',
+    'show_logo' => 'চালান লোগো দেখান',
+    'show_barcode' => 'বারকোড দেখান',
+    'total_due_label' => 'মোট কারণে লেবেল',
+    'invoice_heading_not_paid' => 'পরিশোধ না করার জন্য প্রত্যয় শিরোনাম',
+    'invoice_heading_paid' => 'অর্থ প্রদানের জন্য প্রত্যয় শিরোনাম',
+    'show_payments' => 'অর্থ প্রদানের তথ্য দেখান',
+    'show_customer' => 'Sকিভাবে গ্রাহকের তথ্য',
+    'paid_label' => 'অর্থ প্রদত্ত লেবেল',
+    'customer_label' => 'গ্রাহক লেবেল',
+    'footer_message' => 'চালান সেটিংস বার্তা',
+    'invoice_note' => 'চালান নোট',
+];
