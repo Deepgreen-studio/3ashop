@@ -2,20 +2,23 @@
 	<div class="col-md-3 col-xs-4 product_list no-print">
 		<div class="product_box" data-variation_id="{{$product->id}}" title="{{$product->name}} @if($product->type == 'variable')- {{$product->variation}} @endif {{ '(' . $product->sub_sku . ')'}} @if(!empty($show_prices)) @lang('lang_v1.default') - @format_currency($product->selling_price) @foreach($product->group_prices as $group_price) @if(array_key_exists($group_price->price_group_id, $allowed_group_prices)) {{$allowed_group_prices[$group_price->price_group_id]}} - @format_currency($group_price->price_inc_tax) @endif @endforeach @endif">
 
+		@if(count($product->media) > 0 || !empty($product->product_image))
 		<div class="image-container" 
 			style="background-image: url(
 					@if(count($product->media) > 0)
 						{{$product->media->first()->display_url}}
-					@elseif(!empty($product->product_image))
-						{{asset('/uploads/img/' . rawurlencode($product->product_image))}}
 					@else
-						{{asset('/img/default.png')}}
+						{{asset('/uploads/img/' . rawurlencode($product->product_image))}}
 					@endif
 				);
 			background-repeat: no-repeat; background-position: center;
 			background-size: contain;">
-			
 		</div>
+		@else
+		<div class="image-container image-container--empty">
+			<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="m21 16-5-5-9 9"></path></svg>
+		</div>
+		@endif
 
 		<div class="text_div">
 			<small class="text text-muted">{{$product->name}} 

@@ -1611,5 +1611,11 @@ return [
     'transaction_updated' => 'Transaction updated successfully',
     'dashboard_subtitle' => 'Here is how :business is doing today.',
     'cart_is_empty' => 'Cart is empty',
-    'cart_is_empty_help' => 'Scan a barcode or search to add products',
+    'cart_is_empty_help' => 'Scan a barcode, search, or tap a product on the right to add it',
+    'in_stock' => 'in stock',
+    'unit' => 'Unit',
+    'decrease_quantity' => 'Decrease quantity',
+    'increase_quantity' => 'Increase quantity',
+    'remove_item' => 'Remove item',
+    'resize_pos_panels' => 'Drag to resize the cart and product panels. Arrow keys also work.',
 ];

@@ -3,7 +3,7 @@
         @include('sale_pos.partials.featured_products')
     @endif
 </div>
-<div class="row">
+<div class="row pos-filter-row">
     @if (!empty($categories))
         <div class="col-md-4" id="product_category_div">
             <label class="pos-field-label" for="product_category">@lang('product.category')</label>
@@ -56,7 +56,6 @@
         <button type="button" class="btn btn-primary btn-flat btn-block" id="show_featured_products">@lang('lang_v1.featured_products')</button>
     </div>
 </div>
-<br>
 <div class="row">
     <input type="hidden" id="suggestion_page" value="1">
     <div class="col-md-12">

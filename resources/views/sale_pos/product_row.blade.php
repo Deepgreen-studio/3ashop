@@ -21,20 +21,24 @@
 			value="{{$so_line->id}}">
 		@endif
 		@php
-			$product_name = $product->product_name . '<br/>' . $product->sub_sku ;
-			if(!empty($product->brand)){ $product_name .= ' ' . $product->brand ;}
+			$product_meta = e($product->sub_sku);
+			if(!empty($product->brand)){ $product_meta .= ' · ' . e($product->brand) ;}
+			if(empty($is_direct_sell) && $product->enable_stock){
+				$product_meta .= ' · ' . number_format((float) $product->qty_available, session('business.quantity_precision', 2), session('currency')['decimal_separator'], session('currency')['thousand_separator']) . ' ' . e($product->unit) . ' ' . __('lang_v1.in_stock');
+			}
 		@endphp
 
 		@if( ($edit_price || $edit_discount) && empty($is_direct_sell) )
 		<div title="@lang('lang_v1.pos_edit_product_price_help')">
-		<span class="text-link text-info cursor-pointer" data-toggle="modal" data-target="#row_edit_product_price_modal_{{$row_count}}">
-			{!! $product_name !!}
+		<span class="pos-item-name text-link cursor-pointer" data-toggle="modal" data-target="#row_edit_product_price_modal_{{$row_count}}">
+			{{ $product->product_name }}
 			&nbsp;<i class="fa fa-info-circle"></i>
 		</span>
 		</div>
 		@else
-			{!! $product_name !!}
+			<span class="pos-item-name">{{ $product->product_name }}</span>
 		@endif
+		<span class="pos-item-meta">{!! $product_meta !!}</span>
 		<input type="hidden" class="enable_sr_no" value="{{$product->enable_sr_no}}">
 		<input type="hidden" 
 			class="product_type" 
@@ -225,8 +229,8 @@
         		@endphp
         	@endif
         @endforeach
-		<div class="input-group input-number">
-			<span class="input-group-btn"><button type="button" class="btn btn-default btn-flat quantity-down"><i class="fa fa-minus text-danger"></i></button></span>
+		<div class="input-group input-number pos-stepper">
+			<span class="input-group-btn"><button type="button" class="btn btn-default btn-flat quantity-down" aria-label="@lang('lang_v1.decrease_quantity')">&minus;</button></span>
 		<input type="text" data-min="1" 
 			class="form-control pos_quantity input_number mousetrap input_quantity" 
 			value="{{@format_quantity($product->quantity_ordered)}}" name="products[{{$row_count}}][quantity]" data-allow-overselling="@if(empty($pos_settings['allow_overselling'])){{'false'}}@else{{'true'}}@endif" 
@@ -244,21 +248,14 @@
 				data-msg_max_default="@lang('validation.custom-messages.quantity_not_available', ['qty'=> $product->formatted_qty_available, 'unit' => $product->unit  ])" 
 			@endif 
 		>
-		<span class="input-group-btn"><button type="button" class="btn btn-default btn-flat quantity-up"><i class="fa fa-plus text-success"></i></button></span>
+		<span class="input-group-btn"><button type="button" class="btn btn-default btn-flat quantity-up" aria-label="@lang('lang_v1.increase_quantity')">+</button></span>
 		</div>
-		<label class="text-success" style="font-size: 12px;">{{number_format($max_qty_rule, 2)}} {{ $product->unit }}</label>
+		@if(!empty($is_direct_sell))
+			<label class="text-success" style="font-size: 12px;">{{number_format($max_qty_rule, 2)}} {{ $product->unit }}</label>
+		@endif
 		<input type="hidden" name="products[{{$row_count}}][product_unit_id]" value="{{$product->unit_id}}">
-		@if(count($sub_units) > 0)
-			<br>
-			<select name="products[{{$row_count}}][sub_unit_id]" class="form-control input-sm sub_unit">
-                @foreach($sub_units as $key => $value)
-                    <option value="{{$key}}" data-multiplier="{{$value['multiplier']}}" data-unit_name="{{$value['name']}}" data-allow_decimal="{{$value['allow_decimal']}}" @if(!empty($product->sub_unit_id) && $product->sub_unit_id == $key) selected @endif>
-                        {{$value['name']}}
-                    </option>
-                @endforeach
-           </select>
-		@else
-			{{$product->unit}}
+		@if(!empty($is_direct_sell))
+			@include('sale_pos.partials.product_row_unit')
 		@endif
 
 		@if(!empty($product->second_unit))
@@ -316,6 +313,11 @@
 			@endforeach
 		@endif
 	</td>
+	@if(empty($is_direct_sell))
+		<td class="pos-unit-cell">
+			@include('sale_pos.partials.product_row_unit')
+		</td>
+	@endif
 	@if(!empty($is_direct_sell))
 		@if(!empty($pos_settings['inline_service_staff']))
 			<td>
@@ -405,7 +407,7 @@
 		<input type="{{$subtotal_type}}" class="form-control pos_line_total @if(!empty($pos_settings['is_pos_subtotal_editable'])) input_number @endif" value="{{@num_format($product->quantity_ordered*$unit_price_inc_tax )}}">
 		<span class="display_currency pos_line_total_text @if(!empty($pos_settings['is_pos_subtotal_editable'])) hide @endif" data-currency_symbol="true">{{$product->quantity_ordered*$unit_price_inc_tax}}</span>
 	</td>
-	<td class="text-center v-center">
-		<i class="fa fa-times text-danger pos_remove_row cursor-pointer" aria-hidden="true"></i>
+	<td class="text-center v-center pos-remove-cell">
+		<i class="fa fa-times text-danger pos_remove_row cursor-pointer" role="button" tabindex="0" aria-label="@lang('lang_v1.remove_item')" title="@lang('lang_v1.remove_item')"></i>
 	</td>
 </tr>

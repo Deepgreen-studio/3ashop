@@ -28,7 +28,7 @@
         <div class="row mb-12">
             <div class="col-md-12">
                 <div class="row pos-layout">
-                    <div class="@if (empty($pos_settings['hide_product_suggestion'])) col-md-7 @else col-md-10 col-md-offset-1 @endif no-padding pr-12">
+                    <div class="@if (empty($pos_settings['hide_product_suggestion'])) col-md-7 pos-cart-col @else col-md-10 col-md-offset-1 @endif no-padding pr-12">
                         <div class="box box-solid pos-card pos-cart-card mb-12 @if (!isMobile()) mb-40 @endif">
                             <div class="box-body pb-0">
                                 {!! Form::hidden('location_id', $default_location->id ?? null, [
@@ -67,7 +67,8 @@
                     </div>
 
                     @if (empty($pos_settings['hide_product_suggestion']) && !isMobile())
-                        <div class="col-md-5 no-padding">
+                        <button type="button" class="pos-grip" id="pos_panel_grip" aria-label="@lang('lang_v1.resize_pos_panels')" title="@lang('lang_v1.resize_pos_panels')"><span></span></button>
+                        <div class="col-md-5 no-padding pos-products-col">
                             <div class="box box-solid pos-card pos-products-card">
                                 <div class="box-body">
                                     @include('sale_pos.partials.pos_sidebar')
@@ -134,6 +135,50 @@
 @section('javascript')
 
     <script src="{{ asset('js/pos.js?v=' . $asset_v) }}"></script>
+    <script>
+        (function () {
+            var grip = document.getElementById('pos_panel_grip');
+            if (!grip) return;
+            var layout = grip.parentElement;
+            var cart = layout.querySelector('.pos-cart-col');
+            var MIN = 38, MAX = 72, KEY = 'pos_cart_width';
+            var apply = function (pct) {
+                pct = Math.max(MIN, Math.min(MAX, pct));
+                cart.style.flex = '0 0 calc(' + pct + '% - 8px)';
+                grip.setAttribute('aria-valuenow', Math.round(pct));
+                return pct;
+            };
+            var current = apply(parseFloat(localStorage.getItem(KEY)) || 54);
+            var save = function () { localStorage.setItem(KEY, current); };
+
+            grip.setAttribute('role', 'separator');
+            grip.setAttribute('aria-orientation', 'vertical');
+            grip.setAttribute('aria-valuemin', MIN);
+            grip.setAttribute('aria-valuemax', MAX);
+
+            grip.addEventListener('pointerdown', function (e) {
+                e.preventDefault();
+                var box = layout.getBoundingClientRect();
+                var move = function (ev) { current = apply((ev.clientX - box.left) / box.width * 100); };
+                var up = function () {
+                    document.removeEventListener('pointermove', move);
+                    document.removeEventListener('pointerup', up);
+                    document.body.classList.remove('pos-resizing');
+                    save();
+                };
+                document.body.classList.add('pos-resizing');
+                document.addEventListener('pointermove', move);
+                document.addEventListener('pointerup', up);
+            });
+            grip.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    current = apply(current + (e.key === 'ArrowLeft' ? -2 : 2));
+                    save();
+                }
+            });
+        })();
+    </script>
 
     <script src="{{ asset('js/printer.js?v=' . $asset_v) }}"></script>
 
