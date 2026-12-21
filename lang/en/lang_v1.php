@@ -1610,4 +1610,6 @@ return [
     'edit_transaction' => 'Edit Transactions',
     'transaction_updated' => 'Transaction updated successfully',
     'dashboard_subtitle' => 'Here is how :business is doing today.',
+    'cart_is_empty' => 'Cart is empty',
+    'cart_is_empty_help' => 'Scan a barcode or search to add products',
 ];

@@ -27,9 +27,9 @@
 
         <div class="row mb-12">
             <div class="col-md-12">
-                <div class="row">
+                <div class="row pos-layout">
                     <div class="@if (empty($pos_settings['hide_product_suggestion'])) col-md-7 @else col-md-10 col-md-offset-1 @endif no-padding pr-12">
-                        <div class="box box-solid mb-12 @if (!isMobile()) mb-40 @endif">
+                        <div class="box box-solid pos-card pos-cart-card mb-12 @if (!isMobile()) mb-40 @endif">
                             <div class="box-body pb-0">
                                 {!! Form::hidden('location_id', $default_location->id ?? null, [
                                     'id' => 'location_id',
@@ -68,7 +68,11 @@
 
                     @if (empty($pos_settings['hide_product_suggestion']) && !isMobile())
                         <div class="col-md-5 no-padding">
-                            @include('sale_pos.partials.pos_sidebar')
+                            <div class="box box-solid pos-card pos-products-card">
+                                <div class="box-body">
+                                    @include('sale_pos.partials.pos_sidebar')
+                                </div>
+                            </div>
                         </div>
                     @endif
                 </div>

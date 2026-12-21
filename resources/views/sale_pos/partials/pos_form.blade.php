@@ -1,6 +1,7 @@
 <div class="row">
 	<div class="col-md-4">
 		<div class="form-group">
+			<label class="pos-field-label" for="customer_id">@lang('contact.customer')</label>
 			<div class="input-group">
 				<span class="input-group-addon">
 					<i class="fa fa-user"></i>
@@ -52,6 +53,7 @@
 	
 	<div class="{{ request()->session()->get('user.is_transport_active') || $enableLabor ? 'col-md-5':'col-md-8' }}">
 		<div class="form-group">
+			<label class="pos-field-label" for="search_product">@lang('product.add_product')</label>
 			<div class="input-group">
 				<div class="input-group-btn">
 					<button type="button" class="btn btn-default bg-white btn-flat" data-toggle="modal" data-target="#configure_search_modal" title="{{__('lang_v1.configure_product_search')}}"><i class="fas fa-search-plus"></i></button>
@@ -248,5 +250,9 @@
 			</thead>
 			<tbody></tbody>
 		</table>
+		<div class="pos-cart-empty">
+			<div class="pos-cart-empty__title">@lang('lang_v1.cart_is_empty')</div>
+			<div class="pos-cart-empty__help">@lang('lang_v1.cart_is_empty_help')</div>
+		</div>
 	</div>
 </div>

@@ -6,6 +6,7 @@
 <div class="row">
     @if (!empty($categories))
         <div class="col-md-4" id="product_category_div">
+            <label class="pos-field-label" for="product_category">@lang('product.category')</label>
             <select class="select2" id="product_category" style="width:100% !important">
 
                 <option value="all">@lang(session()->get('business.enable_medicine') ? 'lang_v1.all_subcategory' : 'lang_v1.all_category')</option>
@@ -30,6 +31,7 @@
 
     @if (!empty($brands))
         <div class="col-sm-4" id="product_brand_div">
+            <label class="pos-field-label" for="product_brand">@lang('product.brand')</label>
             {!! Form::select('size', $brands, null, [
                 'id' => 'product_brand',
                 'class' => 'select2',
@@ -50,7 +52,8 @@
     </div>
 
     <div class="col-sm-4 @if (empty($featured_products)) hide @endif" id="feature_product_div">
-        <button type="button" class="btn btn-primary btn-flat" id="show_featured_products">@lang('lang_v1.featured_products')</button>
+        <label class="pos-field-label">&nbsp;</label>
+        <button type="button" class="btn btn-primary btn-flat btn-block" id="show_featured_products">@lang('lang_v1.featured_products')</button>
     </div>
 </div>
 <br>
