@@ -207,8 +207,8 @@ class BusinessUtil extends Util
             'business_location' => 'BL',
         ];
 
-        //Disable inline tax editing
-        $business_details['enable_inline_tax'] = 0;
+        //Show unit price (inline tax) column in POS by default
+        $business_details['enable_inline_tax'] = 1;
 
         $business = Business::create_business($business_details);
 
