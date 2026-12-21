@@ -259,11 +259,8 @@ class TransactionPaymentController extends Controller
                 $transaction->payment_status = $payment_status;
 
                 // Store cash payment start
+                $payment_type = in_array($transaction->type, ['sell', 'purchase_return']) ? 'credit' : 'debit';
                 if ($request->method == 'cash') {
-                    $payment_type = 'debit';
-                    if (in_array($transaction->type, ['sell', 'purchase_return'])) {
-                        $payment_type = 'credit';
-                    }
                     $this->transactionUtil->transactionPayment(
                         contact_id: $transaction->contact_id, 
                         transaction_id: $transaction_id, 
@@ -741,7 +738,9 @@ class TransactionPaymentController extends Controller
             $transaction = Transaction::where('business_id', $business_id)->where('contact_id', $request->input('contact_id'))->with(['location'])->first();
             
             if (empty($transaction)) {
-                return $output;
+                DB::commit();
+
+                return response()->json(['success' => true, 'msg' => __('purchase.payment_added_success')]);
             }
 
             $printer_type = 'browser';
@@ -756,11 +755,11 @@ class TransactionPaymentController extends Controller
             $receipt = $this->receiptContent($business_id, $transaction->location_id, $transaction->id, $total_due, $printer_type, $is_package_slip, false, $invoice_layout_id, $is_delivery_note);
             
             // Store cash payment start
-            if ($request->method == 'cash') {
-                $contact = Contact::query()->where('business_id', $business_id)->findOrFail($request->contact_id);
-                $type = $contact->type == 'customer' ? 'sell_payment' : 'purchase_payment';
-                $payment_type = $contact->type == 'customer' ? 'credit' : 'debit';
+            $contact = Contact::query()->where('business_id', $business_id)->findOrFail($request->contact_id);
+            $type = $contact->type == 'customer' ? 'sell_payment' : 'purchase_payment';
+            $payment_type = $contact->type == 'customer' ? 'credit' : 'debit';
 
+            if ($request->method == 'cash') {
                 $this->transactionUtil->transactionPayment(
                     contact_id: $request->contact_id, 
                     transaction_id: $transaction->id, 
