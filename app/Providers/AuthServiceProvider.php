@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Passport\Passport;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -24,6 +25,12 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
+
+        // Existing OAuth clients use integer IDs and API users authenticate via the password grant.
+        Passport::$clientUuids = false;
+        Passport::enablePasswordGrant();
+        Passport::$registersJsonApiRoutes = true;
+        Passport::authorizationView('vendor.passport.authorize');
 
         Gate::before(function ($user, $ability) {
             if (in_array($ability, ['backup', 'superadmin',

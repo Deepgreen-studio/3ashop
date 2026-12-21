@@ -61,8 +61,8 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
-            //'dump' => [ 'dump_binary_path' => 'D:\laragon\bin\mysql\mysql-8.0.30-winx64\bin'] 
-            // Uncomment above line for windows & provide path to mysql dump binary for backup to work
+            // On Windows, set DB_DUMP_BINARY_PATH to the folder containing mysqldump for backups to work
+            'dump' => ['dump_binary_path' => env('DB_DUMP_BINARY_PATH', '')],
         ],
 
         'pgsql' => [

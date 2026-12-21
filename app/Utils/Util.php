@@ -294,7 +294,7 @@ class Util
             }
         }
 
-        return ! empty($date) ? \Carbon::createFromTimestamp(strtotime($date))->format($format) : null;
+        return ! empty($date) ? \Carbon::createFromTimestamp(strtotime($date), date_default_timezone_get())->format($format) : null;
     }
 
     /**

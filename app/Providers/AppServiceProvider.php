@@ -184,7 +184,7 @@ class AppServiceProvider extends ServiceProvider
         //Blade directive to convert.
         Blade::directive('format_date', function ($date) {
             if (! empty($date)) {
-                return "\Carbon::createFromTimestamp(strtotime($date))->format(session('business.date_format'))";
+                return "\Carbon::createFromTimestamp(strtotime($date), date_default_timezone_get())->format(session('business.date_format'))";
             } else {
                 return null;
             }
@@ -198,7 +198,7 @@ class AppServiceProvider extends ServiceProvider
                     $time_format = 'H:i';
                 }
 
-                return "\Carbon::createFromTimestamp(strtotime($date))->format('$time_format')";
+                return "\Carbon::createFromTimestamp(strtotime($date), date_default_timezone_get())->format('$time_format')";
             } else {
                 return null;
             }
@@ -211,7 +211,7 @@ class AppServiceProvider extends ServiceProvider
                     $time_format = 'H:i';
                 }
 
-                return "\Carbon::createFromTimestamp(strtotime($date))->format(session('business.date_format') . ' ' . '$time_format')";
+                return "\Carbon::createFromTimestamp(strtotime($date), date_default_timezone_get())->format(session('business.date_format') . ' ' . '$time_format')";
             } else {
                 return null;
             }

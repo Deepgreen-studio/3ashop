@@ -25,3 +25,5 @@ npm-debug.log
 /public/docs
 /public/js/skins/
 /*.zip
+/.phpunit.cache
+.phpunit.result.cache

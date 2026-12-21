@@ -85,7 +85,7 @@ class BackUpController extends Controller
             $output = ['success' => 1,
                 'msg' => __('lang_v1.success'),
             ];
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $output = ['success' => 0,
                 'msg' => $e->getMessage(),
             ];
