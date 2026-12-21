@@ -377,11 +377,12 @@ class ExpenseController extends Controller
                     $nagadAmount += $this->transactionUtil->num_uf($payment['amount'] ?? 0);
                 }
             }
+            $cash_direction = $expense->type == 'expense_refund' ? 'credit' : 'debit';
             $this->transactionUtil->transactionPayment(
                 contact_id: $request->contact_id, 
                 transaction_id: $expense->id, 
-                type: 'expense', 
-                payment_type: 'debit', 
+                type: $expense->type, 
+                payment_type: $cash_direction, 
                 amount: $amount, 
                 note: $request->additional_notes,
                 location_id: $request->location_id,
@@ -390,17 +391,17 @@ class ExpenseController extends Controller
 
             // Account to add payment for hand cash
             if($amount > 0) {
-                $this->transactionUtil->accountTransaction('cash', $amount, 'debit', $request->additional_notes);
+                $this->transactionUtil->accountTransaction('cash', $amount, $cash_direction, $request->additional_notes);
             }
 
             // Account to add payment for custom pay 1
             if($bkashAmount > 0) {
-                $this->transactionUtil->accountTransaction('custom_pay_1', $bkashAmount, 'debit', $request->additional_notes);
+                $this->transactionUtil->accountTransaction('custom_pay_1', $bkashAmount, $cash_direction, $request->additional_notes);
             }
 
             // Account to add payment for custom pay 2
             if($nagadAmount > 0) {
-                $this->transactionUtil->accountTransaction('custom_pay_2', $nagadAmount, 'debit', $request->additional_notes);
+                $this->transactionUtil->accountTransaction('custom_pay_2', $nagadAmount, $cash_direction, $request->additional_notes);
             }
 
             DB::commit();

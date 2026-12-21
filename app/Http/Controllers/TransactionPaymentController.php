@@ -500,18 +500,7 @@ class TransactionPaymentController extends Controller
             try {
                 if(request()->has('payment')) {
                     $payment = Payment::query()->findOrFail($id);
-
-                    $payments = Payment::query()->where('id', '<', $payment->id)->latest('id')->first();
-                    if($payments) {
-                        if($payment->type == 'credit') {
-                            $payments->hand_cash -= $payment->amount;
-                        }
-                        else {
-                            $payments->hand_cash += $payment->amount; 
-                        }
-                        $payments->save();
-                    }
-                    $payment->delete(); 
+                    $this->transactionUtil->deleteHandCashEntry($payment);
                 }
                 else {
                     $payment = TransactionPayment::findOrFail($id);

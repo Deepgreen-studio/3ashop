@@ -12,6 +12,7 @@ use App\CustomerGroup;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
 use App\Media;
+use App\Payment;
 use App\Product;
 use App\SellingPriceGroup;
 use App\TaxRate;
@@ -583,22 +584,10 @@ class SellPosController extends Controller
                     // Pay contact due end
                     
                     // Store cash payment start
-                    $bkashAmount = 0;
-                    $nagadAmount = 0;
-                    $amount = 0;
-                    foreach ($request->payment as $key => $payment) {
-                        if ($payment['method'] == 'cash') {
-                            $amount += $this->transactionUtil->num_uf($payment['amount'] ?? 0);
-                        }
-                        if ($payment['method'] == 'custom_pay_1') {
-                            $bkashAmount += $this->transactionUtil->num_uf($payment['amount'] ?? 0);
-                        }
-                        if ($payment['method'] == 'custom_pay_2') {
-                            $nagadAmount += $this->transactionUtil->num_uf($payment['amount'] ?? 0);
-                        }
-                    }
-                    $amount += $this->transactionUtil->num_uf($request->previews_due ?? 0);
-                    $amount -= $request->change_return;
+                    $method_totals = $this->cashMethodTotals($request, !$transaction->is_suspend && !$is_credit_sale);
+                    $amount = $method_totals['cash'] + $this->transactionUtil->num_uf($request->previews_due ?? 0);
+                    $bkashAmount = $method_totals['custom_pay_1'];
+                    $nagadAmount = $method_totals['custom_pay_2'];
                     
                     $this->transactionUtil->transactionPayment(
                         contact_id: $input['contact_id'], 
@@ -746,6 +735,33 @@ class SellPosController extends Controller
                     ->with('status', $output);
             }
         }
+    }
+
+    /**
+     * Money actually received per payment method, net of change returned.
+     * Credit and suspended sales receive nothing.
+     */
+    private function cashMethodTotals(Request $request, bool $is_paid_now): array
+    {
+        $totals = ['cash' => 0, 'custom_pay_1' => 0, 'custom_pay_2' => 0];
+        if (! $is_paid_now) {
+            return $totals;
+        }
+
+        $payments = $request->input('payment', []);
+        foreach ($payments as $key => $payment) {
+            if ($key === 'change_return' || ! isset($payment['method']) || ! array_key_exists($payment['method'], $totals)) {
+                continue;
+            }
+            $totals[$payment['method']] += $this->transactionUtil->num_uf($payment['amount'] ?? 0);
+        }
+
+        $change_method = $payments['change_return']['method'] ?? 'cash';
+        if (array_key_exists($change_method, $totals)) {
+            $totals[$change_method] -= $this->transactionUtil->num_uf($request->input('change_return', 0) ?: 0);
+        }
+
+        return $totals;
     }
 
     /**
@@ -1419,13 +1435,9 @@ class SellPosController extends Controller
                     }
 
                     // Store cash payment start
-                    $amount = 0;
-                    foreach ($request->payment as $payment) {
-                        if ($payment['method'] == 'cash') {
-                            $amount += $this->transactionUtil->num_uf($payment['amount'] ?? 0);
-                        }
-                    }
-                    $amount -= $request->change_return;
+                    $is_credit_sale_edit = isset($input['is_credit_sale']) && $input['is_credit_sale'] == 1;
+                    $amount = $this->cashMethodTotals($request, !$transaction->is_suspend && !$is_credit_sale_edit)['cash'];
+                    $cash_entry_id = Payment::query()->where('transaction_id', $transaction->id)->where('type', 'sell')->latest('id')->value('id');
                     $this->transactionUtil->transactionPayment(
                         contact_id: $input['contact_id'], 
                         transaction_id: $transaction->id, 
@@ -1433,7 +1445,7 @@ class SellPosController extends Controller
                         payment_type: 'credit', 
                         amount: $amount, 
                         note: $request->sale_note, 
-                        update: true,
+                        update: $cash_entry_id,
                         location_id: $request->location_id,
                     );
                     // Store cash payment end

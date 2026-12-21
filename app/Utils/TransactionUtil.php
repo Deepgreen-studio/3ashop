@@ -3851,6 +3851,11 @@ class TransactionUtil extends Util
             'purchase.id'
         )
         ->where('purchase.type', '!=', 'purchase_order')
+        ->where(function ($q) {
+            //Ordered / pending purchases and in-transit transfers are not in stock yet
+            $q->whereNotIn('purchase.type', ['purchase', 'purchase_transfer'])
+                ->orWhere('purchase.status', 'received');
+        })
         ->where('purchase.business_id', $business_id);
 
         $price_query_part = '(purchase_lines.purchase_price + 
@@ -3892,7 +3897,16 @@ class TransactionUtil extends Util
         }
 
         $query->select(
-            DB::raw("SUM((purchase_lines.quantity - purchase_lines.quantity_returned - purchase_lines.quantity_adjusted -
+            DB::raw("SUM((purchase_lines.quantity - 
+                            IF(purchase.type = 'purchase' AND NOT EXISTS (SELECT 1 FROM transactions AS pr 
+                                WHERE pr.return_parent_id = purchase.id AND pr.type = 'purchase_return' 
+                                AND date(pr.transaction_date) <= '$date'), 0, purchase_lines.quantity_returned) - 
+                            (SELECT COALESCE(SUM(atspl.quantity - atspl.qty_returned), 0) FROM 
+                            transaction_sell_lines_purchase_lines AS atspl 
+                            JOIN stock_adjustment_lines AS sal ON atspl.stock_adjustment_line_id = sal.id 
+                            JOIN transactions AS adj ON sal.transaction_id = adj.id 
+                            WHERE atspl.purchase_line_id = purchase_lines.id AND 
+                            date(adj.transaction_date) <= '$date') -
                             (SELECT COALESCE(SUM(tspl.quantity - tspl.qty_returned), 0) FROM 
                             transaction_sell_lines_purchase_lines AS tspl
                             JOIN transaction_sell_lines as tsl ON 
@@ -6728,11 +6742,17 @@ class TransactionUtil extends Util
             $type = 'sell_return';
         }
 
-        $previews_due = ! empty(request()->previews_due) ? request()->previews_due : null;
+        $previews_due = ! empty(request()->previews_due) ? $this->num_uf(request()->previews_due) : null;
+        $amount = $this->num_uf($amount ?? 0);
+        $business_id = request()->session()->get('business.id') ?? request()->session()->get('user.business_id');
+
+        if (empty($location_id)) {
+            $location_id = BusinessLocation::where('business_id', $business_id)->orderBy('id')->value('id') ?? 1;
+        }
 
         $data = [
-            'business_id' => request()->session()->get('business.id'),
-            'location_id' => $location_id ?? 1,
+            'business_id' => $business_id,
+            'location_id' => $location_id,
             'contact_id' => $contact_id,
             'transaction_id' => $transaction_id,
             'staff_name' => auth()->id(),
@@ -6749,34 +6769,18 @@ class TransactionUtil extends Util
         else {
             $data['date'] = now();
         }
-        
-        if($update != null) {
-            $payment = Payment::query()->find($update);
-            if($payment) {
-                $data['hand_cash'] = DB::table('payments')->where('id', '<', $payment->id)->where('business_id', $data['business_id'])->where('location_id', $data['location_id'])->latest('id')->where('staff_name', auth()->id())->value('hand_cash') ?? 0;
-                if($payment->payment_type == 'credit') {
-                    $data['hand_cash'] += $data['amount'] + $previews_due;
-                }
-                else {
-                    $data['hand_cash'] -= $data['amount'];
-                }
-                $payment->update($data);
 
-                $nextPrevPayment = $payment;
-                $nextPayments = Payment::query()->where('id', '>', $payment->id)->where('business_id', $payment->business_id)->where('location_id', $payment->location_id)->get();
+        $payment = $update != null ? Payment::query()->find($update) : null;
 
-                foreach ($nextPayments as $nextPayment) {
-                    $hand_cash = $nextPrevPayment->hand_cash;
-                    if($nextPayment->payment_type == 'credit') {
-                        $hand_cash += $nextPayment->amount;
-                    }
-                    else {
-                        $hand_cash -= $nextPayment->amount;
-                    }
-                    $nextPayment->update(['hand_cash' => $hand_cash]);
+        if ($payment) {
+            //Keep the entry in the cash book of the staff who originally recorded it
+            unset($data['staff_name'], $data['date']);
+            $old_location_id = $payment->location_id;
+            $payment->update($data);
 
-                    $nextPrevPayment = $nextPayment;
-                }
+            $this->recalculateHandCash($payment->business_id, $payment->location_id, $payment->staff_name, $payment->id);
+            if ($old_location_id != $payment->location_id) {
+                $this->recalculateHandCash($payment->business_id, $old_location_id, $payment->staff_name, $payment->id);
             }
         }
         else {
@@ -6784,17 +6788,65 @@ class TransactionUtil extends Util
                 return false;
             }
 
-            $hand_cash = DB::table('payments')->where('business_id', $data['business_id'])->where('location_id', $data['location_id'])->latest('id')->where('staff_name', auth()->id())->value('hand_cash') ?? 0;
-            
-            if($payment_type == 'credit') {
-                $data['hand_cash'] = $hand_cash + $amount;
-            }
-            else {
-                $data['hand_cash'] = $hand_cash - $amount;
-            }
-            
-            $payment = Payment::query()->create($data);
+            $hand_cash = $this->handCashBalanceBefore($data['business_id'], $data['location_id'], $data['staff_name']);
+            $data['hand_cash'] = $payment_type == 'credit' ? $hand_cash + $amount : $hand_cash - $amount;
+
+            Payment::query()->create($data);
         }
+        return true;
+    }
+
+    /**
+     * Running hand cash balance of a cash book (business + location + staff), optionally before a given entry
+     */
+    protected function handCashBalanceBefore($business_id, $location_id, $staff_id, $before_id = null)
+    {
+        return (float) (Payment::query()
+            ->where('business_id', $business_id)
+            ->where('location_id', $location_id)
+            ->where('staff_name', $staff_id)
+            ->when(! empty($before_id), fn ($q) => $q->where('id', '<', $before_id))
+            ->latest('id')
+            ->value('hand_cash') ?? 0);
+    }
+
+    /**
+     * Rebuilds the running hand cash balance of a cash book starting at the given entry
+     */
+    public function recalculateHandCash($business_id, $location_id, $staff_id, $from_id = null)
+    {
+        $balance = $this->handCashBalanceBefore($business_id, $location_id, $staff_id, $from_id);
+
+        $entries = Payment::query()
+            ->where('business_id', $business_id)
+            ->where('location_id', $location_id)
+            ->where('staff_name', $staff_id)
+            ->when(! empty($from_id), fn ($q) => $q->where('id', '>=', $from_id))
+            ->orderBy('id')
+            ->get();
+
+        foreach ($entries as $entry) {
+            $balance += $entry->payment_type == 'credit' ? $entry->amount : -$entry->amount;
+            if (round((float) $entry->hand_cash, 4) != round($balance, 4)) {
+                $entry->hand_cash = $balance;
+                $entry->save();
+            }
+        }
+    }
+
+    /**
+     * Deletes a hand cash entry and rebuilds the balances recorded after it
+     */
+    public function deleteHandCashEntry(Payment $payment)
+    {
+        $business_id = $payment->business_id;
+        $location_id = $payment->location_id;
+        $staff_id = $payment->staff_name;
+        $id = $payment->id;
+
+        $payment->delete();
+        $this->recalculateHandCash($business_id, $location_id, $staff_id, $id);
+
         return true;
     }
 
@@ -6804,55 +6856,31 @@ class TransactionUtil extends Util
     public function transactionPaymentDelete($contact_id = null, $transaction_id = null)
     {
         $payment = Payment::query()->where('contact_id', $contact_id)->where('transaction_id', $transaction_id)->latest('id')->first();
-        
-        if($payment) {
-            $payments = Payment::query()->where('id', '<', $payment->id)->where('business_id', $payment->business_id)->where('location_id', $payment->location_id)->where('staff_name', $payment->staff_name)->latest('id')->first();
-            if($payments) {
-                if($payment->type == 'credit') {
-                    $payments->hand_cash -= $payment->amount;
-                }
-                else {
-                    $payments->hand_cash += $payment->amount; 
-                }
-                $payments->save(); 
-            }
 
-            $payment->delete(); 
+        if($payment) {
+            $this->deleteHandCashEntry($payment);
         }
         return true;
     }
 
     /**
-     * Cash in hand
+     * Cash in hand: sum of the latest balance of every cash book (location + staff)
      */
     public function inHandCash($start = null, $end = null, $location_id = null)
     {
-        $enableMultipleCash = $this->isModuleEnabled('multiple_cash');
-        $locations = BusinessLocation::query()->pluck('id');
+        $business_id = request()->session()->get('user.business_id') ?? auth()->user()?->business_id;
 
-        $handCash = 0;
-        if($enableMultipleCash) {
-            if (isMainAdmin()) {
-                foreach (User::query()->pluck('id')->toArray() as $id) {
-                    $handCash += DB::table('payments')->when($location_id != null, fn($q) => $q->where('location_id', $location_id))->where('staff_name', $id)->latest('id')->value('hand_cash') ?? 0;
-                }
-            }
-            else {
-                $handCash = DB::table('payments')->when($location_id != null, fn($q) => $q->where('location_id', $location_id))->where('staff_name', auth()->id())->latest('id')->value('hand_cash') ?? 0;
-            }
+        $query = DB::table('payments')
+            ->where('business_id', $business_id)
+            ->when(! empty($location_id), fn ($q) => $q->where('location_id', $location_id));
+
+        if ($this->isModuleEnabled('multiple_cash') && ! isMainAdmin()) {
+            $query->where('staff_name', auth()->id());
         }
-        else {
-            if(empty($location_id)) {
-                foreach ($locations as $location) {
-                    $handCash += DB::table('payments')->where('location_id', $location)->latest('id')->value('hand_cash') ?? 0; 
-                }
-            }
-            else {
-                $handCash = DB::table('payments')->where('location_id', $location_id)->latest('id')->value('hand_cash') ?? 0;
-            }
-        }
-        
-        return $handCash;
+
+        $latest_ids = $query->selectRaw('MAX(id) as id')->groupBy('location_id', 'staff_name')->pluck('id');
+
+        return (float) DB::table('payments')->whereIn('id', $latest_ids)->sum('hand_cash');
     }
     
     /**
@@ -6866,7 +6894,7 @@ class TransactionUtil extends Util
 
         $transaction_before = $transaction->replicate();
 
-        $inputs['paid_on'] = date('Y-m-d H:m:s');
+        $inputs['paid_on'] = date('Y-m-d H:i:s');
         $inputs['transaction_id'] = $transaction->id;
         $inputs['amount'] = $this->num_uf($amount);
         $inputs['created_by'] = auth()->user()->id;
@@ -6953,6 +6981,9 @@ class TransactionUtil extends Util
     public function laborTransaction($amount, $laborIds, $transaction_id)
     {
         $labors = \App\Labor::query()->whereIn('id', $laborIds)->where('is_active', true)->get();
+        if ($labors->isEmpty()) {
+            return false;
+        }
         $amount = (float) $amount / $labors->count();
 
         foreach($labors as $labor) {

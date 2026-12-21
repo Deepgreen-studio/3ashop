@@ -260,7 +260,7 @@ class OpeningStockController extends Controller
                                 $purchase_total = 0;
                                 $updated_purchase_line_ids = [];
                                 foreach ($purchase_lines as $purchase_line) {
-                                    $purchase_total = $purchase_line->purchase_price_inc_tax * $purchase_line->quantity;
+                                    $purchase_total += $purchase_line->purchase_price_inc_tax * $purchase_line->quantity;
                                     $updated_purchase_line_ids[] = $purchase_line->id;
                                 }
 
@@ -348,7 +348,7 @@ class OpeningStockController extends Controller
                                         'business_id' => $business_id,
                                         'transaction_date' => $new_transaction_data[$key]['transaction_date'],
                                         'additional_notes' => $new_transaction_data[$key]['additional_notes'],
-                                        'total_before_tax' => $new_purchase_line->purchase_price_inc_tax,
+                                        'total_before_tax' => $new_purchase_line->purchase_price_inc_tax * $new_purchase_line->quantity,
                                         'location_id' => $location_id,
                                         'final_total' => $new_purchase_line->purchase_price_inc_tax * $new_purchase_line->quantity,
                                         'payment_status' => 'paid',
