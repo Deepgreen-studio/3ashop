@@ -10,7 +10,11 @@ Also, For complete updated documentation of the ultimate pos please visit online
 
 ## Security Vulnerabilities
 
-If you discover a security vulnerability within DG POS, please send an e-mail to support at info@deepgreen.studio. All security vulnerabilities will be promptly addressed.
+If you discover a security vulnerability within DG POS, please send an e-mail to support at haqueamirul25@gmail.com. All security vulnerabilities will be promptly addressed.
+
+## Author
+
+Amirul Haque — [haqueamirul25@gmail.com](mailto:haqueamirul25@gmail.com)
 
 <!-- ## License
 
