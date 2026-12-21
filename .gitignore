@@ -16,7 +16,8 @@ npm-debug.log
 /public/uploads/invoice_logos
 /public/uploads/UltimatePOS
 /public/uploads/temp
-/public/css/
+/public/css/*
+!/public/css/app.css
 /public/fonts/
 /public/images/
 /public/modules/
