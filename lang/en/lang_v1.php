@@ -1617,5 +1617,8 @@ return [
     'decrease_quantity' => 'Decrease quantity',
     'increase_quantity' => 'Increase quantity',
     'remove_item' => 'Remove item',
+    'delete' => 'Delete',
+    'service_custom_field_5' => 'Custom Field 5',
+    'service_custom_field_6' => 'Custom Field 6',
     'resize_pos_panels' => 'Drag to resize the cart and product panels. Arrow keys also work.',
 ];

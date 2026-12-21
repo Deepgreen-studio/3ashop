@@ -58,4 +58,5 @@ return [
     'import_products' => $enable_medicine ? 'Import Medicines' : 'Import Products',
     'file_to_import' => 'File To Import',
     'file_imported_successfully' => 'File imported successfully',
+    'dpp_inc_tax' => 'Price Inc. tax',
 ];

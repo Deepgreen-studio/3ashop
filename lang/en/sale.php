@@ -75,4 +75,6 @@ return [
     'previews_due' => 'Previous Due',
     'transactions' => 'Transactions',
     'all_transactions' => 'All Transactions',
+    'shipping_charges' => 'Shipping Charges',
+    'recent_transactions' => 'Recent Transactions',
 ];
