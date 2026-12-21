@@ -71,6 +71,8 @@
 	  transform: rotate(315deg);
 	}
 </style>
+<link rel="stylesheet" href="{{ asset('theme/fonts/inter/inter.css?v='.$asset_v) }}">
+<link rel="stylesheet" href="{{ asset('theme/theme.css?v='.$asset_v) }}">
 @if(!empty($__system_settings['additional_css']))
     {!! $__system_settings['additional_css'] !!}
 @endif

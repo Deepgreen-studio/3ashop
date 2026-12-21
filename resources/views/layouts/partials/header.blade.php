@@ -74,7 +74,7 @@
 
         @if(in_array('pos_sale', $enabled_modules))
           @can('sell.create')
-            <a href="{{action([\App\Http\Controllers\SellPosController::class, 'create'])}}" title="@lang('sale.pos_sale')" data-toggle="tooltip" data-placement="bottom" class="btn btn-flat pull-left m-8 btn-sm mt-10 btn-success">
+            <a href="{{action([\App\Http\Controllers\SellPosController::class, 'create'])}}" title="@lang('sale.pos_sale')" data-toggle="tooltip" data-placement="bottom" class="btn btn-flat pull-left m-8 btn-sm mt-10 btn-success header-pos-btn">
               <strong><i class="fa fa-th-large"></i> &nbsp; @lang('sale.pos_sale')</strong>
             </a>
           @endcan
@@ -90,7 +90,7 @@
           </button>
         @endcan
 
-        <div class="m-8 pull-left mt-15 hidden-xs" style="color: #fff;"><strong>{{ @format_date('now') }}</strong></div>
+        <div class="m-8 pull-left mt-15 hidden-xs header-date"><strong>{{ @format_date('now') }}</strong></div>
 
         <ul class="nav navbar-nav">
           @include('layouts.partials.header-notifications')

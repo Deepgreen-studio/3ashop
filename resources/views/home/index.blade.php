@@ -4,235 +4,84 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header content-header-custom">
-    <h1>{{ __('home.welcome_message', ['name' => session()->get('user.surname').' '.session()->get('user.first_name').' '.session()->get('user.last_name')]) }}
-    </h1>
+<section class="content-header content-header-custom dashboard-header">
+    <div>
+        <h1>{{ __('home.welcome_message', ['name' => trim(session()->get('user.surname').' '.session()->get('user.first_name').' '.session()->get('user.last_name'))]) }}</h1>
+        <p class="dashboard-subtitle">{{ __('lang_v1.dashboard_subtitle', ['business' => session()->get('business.name')]) }}</p>
+    </div>
+    @if(auth()->user()->can('dashboard.data') && $is_admin)
+        <div class="dashboard-header__actions">
+            @if(count($all_locations) > 1)
+                <div class="dashboard-header__location">
+                    {!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location', 'style' => 'width: 100%;']); !!}
+                </div>
+            @endif
+            <button type="button" class="btn btn-default btn-lg-touch" id="dashboard_date_filter">
+                <span>
+                    <i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}
+                </span>
+                <i class="fa fa-caret-down"></i>
+            </button>
+        </div>
+    @endif
 </section>
 <!-- Main content -->
 <section class="content content-custom no-print">
-    <br>
     @if(auth()->user()->can('dashboard.data'))
         @if($is_admin)
-        	<div class="row">
-                <div class="col-md-4 col-xs-12">
-                    @if(count($all_locations) > 1)
-                        {!! Form::select('dashboard_location', $all_locations, null, ['class' => 'form-control select2', 'placeholder' => __('lang_v1.select_location'), 'id' => 'dashboard_location']); !!}
-                    @endif
-                </div>
-        		<div class="col-md-8 col-xs-12">
-                    <div class="form-group pull-right">
-                          <div class="input-group">
-                            <button type="button" class="btn btn-primary" id="dashboard_date_filter">
-                              <span>
-                                <i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}
-                              </span>
-                              <i class="fa fa-caret-down"></i>
-                            </button>
-                          </div>
-                    </div>
-        		</div>
-        	</div>
-    	    <br>
-            <div class="row">
-                <!-- /.col -->
-                <div class="col-md-2 col-sm-6 col-xs-12 col-custom">
-                   <a href="/purchases/create">
-                    <div class="info-box info-box-new-style" style="background: #11cdef;">
-                        <h1 style="font-size: 18px; text-align:center;">@lang('lang_v1.purchase_product')</h1>
-                    </div>
-                   </a>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-2 col-sm-6 col-xs-12 col-custom">
-                   <a href="/pos/create">
-                    <div class="info-box info-box-new-style" style="background: #ffad46;">
-                            <h1 style="font-size: 18px; text-align:center;">@lang('lang_v1.sell_product')</h1>
-                    </div>
-                   </a>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-2 col-sm-6 col-xs-12 col-custom">
-                   <a href="/reports/stock-report">
-                    <div class="info-box info-box-new-style" style="background: #2dce89;">
-                            <h1 style="font-size: 18px; text-align:center;">@lang('lang_v1.stock_product')</h1>
-                    </div>
-                   </a>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-2 col-sm-6 col-xs-12 col-custom">
-                   <a href="/reports/product-sell-report">
-                    <div class="info-box info-box-new-style" style="background: #11cdef;">
-                            <h1 style="font-size: 18px; text-align:center;">@lang('lang_v1.sales_report')</h1>
-                    </div>
-                   </a>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-2 col-sm-6 col-xs-12 col-custom">
-                   <a href="/expenses">
-                    <div class="info-box info-box-new-style" style="background: #ffad46;">
-                            <h1 style="font-size: 18px; text-align:center;">@lang('lang_v1.cost_expenditure')</h1>
-                    </div>
-                   </a>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-2 col-sm-6 col-xs-12 col-custom">
-                   <a href="/payments">
-                    <div class="info-box info-box-new-style" style="background: #2dce89;">
-                            <h1 style="font-size: 18px; text-align:center;">@lang('lang_v1.sell_transaction')</h1>
-                    </div>
-                   </a>
-                  <!-- /.info-box -->
-                </div>
-    	    <!-- /.col -->
+            @php
+                $quick_tiles = [
+                    ['url' => '/purchases/create', 'label' => __('lang_v1.purchase_product'), 'tone' => 'blue'],
+                    ['url' => '/pos/create', 'label' => __('lang_v1.sell_product'), 'tone' => 'amber'],
+                    ['url' => '/reports/stock-report', 'label' => __('lang_v1.stock_product'), 'tone' => 'green'],
+                    ['url' => '/reports/product-sell-report', 'label' => __('lang_v1.sales_report'), 'tone' => 'violet'],
+                    ['url' => '/expenses', 'label' => __('lang_v1.cost_expenditure'), 'tone' => 'rose'],
+                    ['url' => '/payments', 'label' => __('lang_v1.sell_transaction'), 'tone' => 'teal'],
+                ];
+                $stat_icons = [
+                    'up' => '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+                    'equals' => '<path d="M5 9h14M5 15h14"/>',
+                    'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+                    'exchange' => '<path d="M7 8h11m-3-3 3 3-3 3M17 16H6m3-3-3 3 3 3"/>',
+                    'down' => '<path d="M12 5v14m6-6-6 6-6-6"/>',
+                    'minus' => '<path d="M6 12h12"/>',
+                ];
+                $stat_cards = [
+                    ['label' => __('home.total_sell'), 'class' => 'total_sell', 'tone' => 'blue', 'icon' => 'up'],
+                    ['label' => __('lang_v1.net'), 'class' => 'net', 'tone' => 'green', 'icon' => 'equals', 'tooltip' => __('lang_v1.net_home_tooltip')],
+                    ['label' => __('home.invoice_due'), 'class' => 'invoice_due', 'tone' => 'amber', 'icon' => 'clock'],
+                    ['label' => __('lang_v1.total_sell_return'), 'class' => 'total_sell_return', 'tone' => 'rose', 'icon' => 'exchange',
+                        'note' => __('lang_v1.total_sell_return').': <span class="total_sr"></span> &middot; '.__('lang_v1.total_sell_return_paid').': <span class="total_srp"></span>'],
+                    ['label' => __('home.total_purchase'), 'class' => 'total_purchase', 'tone' => 'violet', 'icon' => 'down'],
+                    ['label' => __('home.purchase_due'), 'class' => 'purchase_due', 'tone' => 'amber', 'icon' => 'clock'],
+                    ['label' => __('lang_v1.expense'), 'class' => 'total_expense', 'tone' => 'rose', 'icon' => 'minus'],
+                    ['label' => __('lang_v1.hand_cash'), 'class' => 'hand_cash', 'tone' => 'teal', 'icon' => 'minus'],
+                ];
+            @endphp
+            <div class="quick-tiles">
+                @foreach($quick_tiles as $tile)
+                    <a href="{{ $tile['url'] }}" class="quick-tile tone-{{ $tile['tone'] }}">{{ $tile['label'] }}</a>
+                @endforeach
             </div>
-            
-    	   <div class="row">
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                   <div class="info-box info-box-new-style">
-                        <span class="info-box-icon bg-aqua"><i class="ion ion-ios-cart-outline"></i></span>
 
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('home.total_sell') }}</span>
-                          <span class="info-box-number total_sell"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                   </div>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                    <div class="info-box info-box-new-style">
-                       <span class="info-box-icon bg-green">
-                            <i class="ion ion-ios-paper-outline"></i>
-                            
-                       </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('lang_v1.net') }} @show_tooltip(__('lang_v1.net_home_tooltip'))</span>
-                          <span class="info-box-number net"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                  <!-- /.info-box -->
-                </div>
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                    <div class="info-box info-box-new-style">
-                       <span class="info-box-icon bg-yellow">
-                            <i class="ion ion-ios-paper-outline"></i>
-                            <i class="fa fa-exclamation"></i>
-                       </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('home.invoice_due') }}</span>
-                          <span class="info-box-number invoice_due"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                  <!-- /.info-box -->
-                </div>
-
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                    <div class="info-box info-box-new-style">
-                       <span class="info-box-icon bg-red text-white">
-                            <i class="fas fa-exchange-alt"></i>
-                       </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('lang_v1.total_sell_return') }}</span>
-                          <span class="info-box-number total_sell_return"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                        <p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_sell_return')}}: <span class="total_sr"></span><br>
-                            {{ __('lang_v1.total_sell_return_paid')}}<span class="total_srp"></span></p>
-                    </div>
-                  <!-- /.info-box -->
-                </div>
-    	    <!-- /.col -->
-            </div>
-          	<div class="row">
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                   <div class="info-box info-box-new-style">
-                        <span class="info-box-icon bg-aqua"><i class="ion ion-cash"></i></span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('home.total_purchase') }}</span>
-                          <span class="info-box-number total_purchase"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                   </div>
-                   <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
-
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                   <div class="info-box info-box-new-style">
-                        <span class="info-box-icon bg-yellow">
-                            <i class="fa fa-dollar"></i>
-                            <i class="fa fa-exclamation"></i>
+            <div class="stat-grid">
+                @foreach($stat_cards as $card)
+                    <div class="stat-card">
+                        <span class="stat-card__icon tone-{{ $card['tone'] }}">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $stat_icons[$card['icon']] !!}</svg>
                         </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('home.purchase_due') }}</span>
-                          <span class="info-box-number purchase_due"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
+                        <div class="stat-card__body">
+                            <div class="stat-card__label">
+                                {{ $card['label'] }}
+                                @if(!empty($card['tooltip'])) @show_tooltip($card['tooltip']) @endif
+                            </div>
+                            <div class="stat-card__value {{ $card['class'] }}"><i class="fas fa-sync fa-spin fa-fw"></i></div>
+                            @if(!empty($card['note']))
+                                <div class="stat-card__note">{!! $card['note'] !!}</div>
+                            @endif
                         </div>
-                        <!-- /.info-box-content -->
-                   </div>
-                  <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
-                {{-- <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                    <div class="info-box info-box-new-style">
-                       <span class="info-box-icon bg-red text-white">
-                            <i class="fas fa-undo-alt"></i>
-                       </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">{{ __('lang_v1.total_purchase_return') }}</span>
-                          <span class="info-box-number total_purchase_return"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                         <p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_purchase_return')}}: <span class="total_pr"></span><br>
-                            {{ __('lang_v1.total_purchase_return_paid')}}<span class="total_prp"></span></p>
                     </div>
-                  <!-- /.info-box -->
-                </div> --}}
-
-                <!-- expense -->
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                    <div class="info-box info-box-new-style">
-                        <span class="info-box-icon bg-red">
-                          <i class="fas fa-minus-circle"></i>
-                        </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">
-                            {{ __('lang_v1.expense') }}
-                          </span>
-                          <span class="info-box-number total_expense"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                  <!-- /.info-box -->
-                </div>
-
-                <!-- expense -->
-                <div class="col-md-3 col-sm-6 col-xs-12 col-custom">
-                    <div class="info-box info-box-new-style">
-                        <span class="info-box-icon bg-red">
-                          <i class="fas fa-minus-circle"></i>
-                        </span>
-
-                        <div class="info-box-content">
-                          <span class="info-box-text">
-                            {{ __('lang_v1.hand_cash') }}
-                          </span>
-                          <span class="info-box-number hand_cash"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                  <!-- /.info-box -->
-                </div>
-
+                @endforeach
             </div>
             @if(!empty($widgets['after_sale_purchase_totals']))
                 @foreach($widgets['after_sale_purchase_totals'] as $widget)

@@ -1609,4 +1609,5 @@ return [
     'labor_transaction' => 'Labor Transactions',
     'edit_transaction' => 'Edit Transactions',
     'transaction_updated' => 'Transaction updated successfully',
+    'dashboard_subtitle' => 'Here is how :business is doing today.',
 ];

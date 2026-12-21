@@ -558,10 +558,15 @@ class HomeController extends Controller
     private function __chartOptions($title)
     {
         return [
+            'colors' => ['#3B4CCA', '#0F9D6C', '#F59E0B', '#E5484D', '#7C5CFF', '#2C5560', '#0B5C9E', '#A3173B'],
+            'chart' => [
+                'style' => ['fontFamily' => 'Inter, system-ui, sans-serif'],
+            ],
             'yAxis' => [
                 'title' => [
                     'text' => $title,
                 ],
+                'gridLineColor' => '#E5E8F0',
             ],
             'legend' => [
                 'align' => 'right',
